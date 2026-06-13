@@ -1,0 +1,65 @@
+# ═══════════════════════════════════════════════════════════
+#  Enterprise RAG Platform — .gitignore
+# ═══════════════════════════════════════════════════════════
+
+# ── Environment / Secrets ───────────────────────────────────
+.env
+*.env.local
+*.env.production
+
+# ── Python ──────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+ENV/
+
+# ── Data (runtime-generated, do not commit) ─────────────────
+data/uploads/
+data/faiss_index/
+data/audit.db
+data/reports/
+*.faiss
+*.pkl
+
+# ── Logs & Temp ─────────────────────────────────────────────
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# ── IDE ─────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# ── Node (if used for tooling) ──────────────────────────────
+node_modules/
+npm-debug.log*
+
+# ── Docker ──────────────────────────────────────────────────
+.dockerignore
+
+# ── Testing artifacts ───────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+test_*.txt
+*_test.txt
+live_*.txt
+query_result.json

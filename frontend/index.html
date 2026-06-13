@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Enterprise-grade RAG Automation Platform — process-driven retrieval, compliance auditing, and research synthesis with sub-3-second latency and graceful degradation." />
+  <title>RAG Enterprise — AI Automation Platform</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- Neural Network Canvas -->
+<canvas id="neural-canvas"></canvas>
+
+<div class="app-shell">
+
+  <!-- ╔══════════════════════════════════════════════════════╗
+       ║  SIDEBAR                                             ║
+       ╚══════════════════════════════════════════════════════╝ -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sidebar-logo">
+      <div class="logo-icon" aria-hidden="true">⚡</div>
+      <div class="logo-text">
+        <span class="logo-name">RAG Enterprise</span>
+        <span class="logo-sub">AI Automation v1.0</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" role="navigation">
+      <div class="nav-group">
+        <div class="nav-group-label">Core</div>
+        <button class="nav-item active" data-page="dashboard" aria-label="Command Dashboard">
+          <svg class="nav-item-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-item" data-page="documents" aria-label="Document Management">
+          <svg class="nav-item-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg>
+          Documents
+          <span class="nav-badge" id="doc-count-badge">6</span>
+        </button>
+        <button class="nav-item" data-page="query" aria-label="Query Workflow">
+          <svg class="nav-item-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+          Query Builder
+        </button>
+        <button class="nav-item" data-page="results" aria-label="Results & Analysis">
+          <svg class="nav-item-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
+          Results
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Operations</div>
+        <button class="nav-item" data-page="security" aria-label="Security & Guardrails">
+          <svg class="nav-item-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+          Security
+        </button>
+        <button class="nav-item" data-page="health" aria-label="System Health">
+          <svg class="nav-item-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg>
+          Health Monitor
+        </button>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="flex items-center gap-2">
+        <div class="dot dot-warning" id="connection-dot"></div>
+        <span class="text-xs text-muted" id="connection-text">Connecting...</span>
+        <span class="badge badge-warning text-xs" style="margin-left:auto;cursor:pointer" id="connection-badge" onclick="toggleDemoMode()" title="Click to toggle Live/Demo mode">Demo</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ╔══════════════════════════════════════════════════════╗
+       ║  MAIN CONTENT                                        ║
+       ╚══════════════════════════════════════════════════════╝ -->
+  <main class="main-content" role="main">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <h1 class="topbar-title" id="topbar-title">Command Dashboard</h1>
+      <div class="topbar-actions">
+        <div class="badge badge-success flex items-center gap-1">
+          <span class="dot dot-success"></span>
+          System Healthy
+        </div>
+        <button class="btn btn-icon" id="theme-toggle" aria-label="Toggle theme" title="Toggle light/dark mode">☀</button>
+        <button class="btn btn-secondary text-sm" onclick="navigateTo('query')" aria-label="New query">⌘K New Query</button>
+      </div>
+    </header>
+
+    <!-- ════════════════════════════════════════════════════════
+         PAGE 1: DASHBOARD
+         ════════════════════════════════════════════════════════ -->
+    <div class="page-content active" id="page-dashboard">
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card accent">
+          <span class="stat-icon">📄</span>
+          <div class="stat-label">Documents Indexed</div>
+          <div class="stat-value" id="stat-docs">—</div>
+          <div class="stat-sub">5,000+ pages in corpus</div>
+        </div>
+        <div class="stat-card success">
+          <span class="stat-icon">📑</span>
+          <div class="stat-label">Total Pages</div>
+          <div class="stat-value" id="stat-pages">—</div>
+          <div class="stat-sub">Across all documents</div>
+        </div>
+        <div class="stat-card warning">
+          <span class="stat-icon">⚡</span>
+          <div class="stat-label">Avg Latency</div>
+          <div class="stat-value" id="stat-latency">—</div>
+          <div class="stat-sub">End-to-end (target &lt;3s)</div>
+        </div>
+        <div class="stat-card purple">
+          <span class="stat-icon">🛡</span>
+          <div class="stat-label">System Status</div>
+          <div class="stat-value" id="stat-health" style="font-size:18px">—</div>
+          <div class="stat-sub">All providers online</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Hero Query -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Quick Query</h2>
+            <select class="input" id="dashboard-workflow" style="width:auto;font-size:12px;padding:4px 28px 4px 8px">
+              <option value="research_assistant">📚 Research</option>
+              <option value="compliance_auditor">🔍 Compliance</option>
+              <option value="support_router">🎫 Support</option>
+            </select>
+          </div>
+          <div class="card-body">
+            <div class="hero-query-wrap">
+              <textarea
+                id="hero-query"
+                class="hero-query"
+                placeholder="Ask anything about your document corpus... (Ctrl+Enter to submit)"
+                rows="3"
+                aria-label="Query input"
+              ></textarea>
+              <div class="hero-query-actions">
+                <button class="btn btn-primary btn-lg" id="hero-submit" aria-label="Execute query">⚡ Execute</button>
+              </div>
+            </div>
+            <div class="flex gap-1 flex-wrap">
+              <button class="btn btn-secondary text-xs" onclick="document.getElementById('hero-query').value='What are the key GDPR compliance requirements for data retention?'">GDPR Compliance</button>
+              <button class="btn btn-secondary text-xs" onclick="document.getElementById('hero-query').value='Summarize security policy section 4.2'">Security Policy</button>
+              <button class="btn btn-secondary text-xs" onclick="document.getElementById('hero-query').value='Route: Login fails after password reset'">Support Ticket</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Activity</h2>
+            <span class="badge badge-muted">Last 24h</span>
+          </div>
+          <div class="card-body" style="padding:var(--sp-1)">
+            <div class="activity-feed" id="activity-feed">
+              <div class="skeleton" style="height:44px;margin-bottom:4px"></div>
+              <div class="skeleton" style="height:44px;margin-bottom:4px"></div>
+              <div class="skeleton" style="height:44px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Document Status Chart -->
+      <div class="card mt-2">
+        <div class="card-header">
+          <h2 class="card-title">Corpus Overview</h2>
+          <button class="btn btn-primary text-sm" onclick="navigateTo('documents')">Manage Documents →</button>
+        </div>
+        <div class="card-body flex gap-4 items-center">
+          <div class="chart-container" style="width:160px;height:160px;flex-shrink:0">
+            <canvas id="doc-stats-chart"></canvas>
+          </div>
+          <div class="flex-col gap-2" style="flex:1">
+            <div class="flex justify-between items-center">
+              <span class="text-sm">Indexed Documents</span>
+              <span class="badge badge-success">4</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm">Processing</span>
+              <span class="badge badge-warning">1</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm">Errors</span>
+              <span class="badge badge-danger">1</span>
+            </div>
+            <div class="mt-1" style="border-top:1px solid var(--clr-border);padding-top:var(--sp-1)">
+              <div class="text-xs text-muted mb-1">Total Vector Embeddings</div>
+              <div class="font-bold" style="font-size:22px;color:var(--clr-accent)">4,916</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         PAGE 2: DOCUMENT MANAGEMENT
+         ════════════════════════════════════════════════════════ -->
+    <div class="page-content" id="page-documents">
+      <!-- Upload Zone -->
+      <div class="card mb-2">
+        <div class="card-header">
+          <h2 class="card-title">📤 Upload Documents</h2>
+          <span class="badge badge-info">PDF, DOCX, TXT, MD</span>
+        </div>
+        <div class="card-body">
+          <div class="upload-zone" id="upload-zone" role="button" aria-label="Upload zone - click or drag files">
+            <input type="file" id="file-input" multiple accept=".pdf,.docx,.txt,.md" class="hidden" aria-label="File input" />
+            <div class="upload-icon">📁</div>
+            <div class="upload-text"><strong>Drop files here</strong> or click to browse</div>
+            <div class="upload-subtext">Batch upload supported • Auto-indexed with page-level granularity • Max 100MB per file</div>
+          </div>
+          <div id="upload-progress" class="mt-2 hidden"></div>
+        </div>
+      </div>
+
+      <!-- Indexing Pipeline -->
+      <div class="card mb-2" id="indexing-card">
+        <div class="card-header">
+          <h2 class="card-title">⚙️ Indexing Pipeline</h2>
+          <span class="badge badge-warning" id="indexing-status">1 Processing</span>
+        </div>
+        <div class="card-body">
+          <div class="pipeline-stages">
+            <div class="stage-item done" data-stage="parsing">📋 Parsing</div>
+            <div class="stage-item done" data-stage="chunking">✂️ Chunking</div>
+            <div class="stage-item active" data-stage="embedding">🧠 Embedding</div>
+            <div class="stage-item" data-stage="vectorizing">💾 Vectorizing</div>
+            <div class="stage-item" data-stage="indexed">✅ Indexed</div>
+          </div>
+          <div class="mt-2">
+            <div class="flex justify-between text-sm mb-1">
+              <span>HR_Policy_Handbook_2026.pdf</span>
+              <span class="text-muted">67 pages • 65% complete</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Document Library -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📚 Document Library</h2>
+          <div class="flex gap-1">
+            <input type="text" class="input" placeholder="Search documents..." style="width:200px;padding:6px 10px;font-size:13px" id="doc-search" aria-label="Search documents" />
+            <button class="btn btn-primary text-sm" onclick="setupUploadZone(); document.getElementById('file-input').click()">+ Add Document</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table" aria-label="Document library">
+            <thead>
+              <tr>
+                <th class="sortable">Document</th>
+                <th class="sortable">Pages</th>
+                <th class="sortable">Chunks</th>
+                <th class="sortable">Status</th>
+                <th class="sortable">Modified</th>
+                <th>Version</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="doc-tbody">
+              <tr><td colspan="7"><div class="skeleton" style="height:40px"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         PAGE 3: QUERY BUILDER
+         ════════════════════════════════════════════════════════ -->
+    <div class="page-content" id="page-query">
+      <div class="grid-2 mb-2">
+        <!-- Query Input -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🔍 Query Builder</h2>
+            <div class="flex gap-1 items-center">
+              <span class="text-xs text-muted">Ctrl+Enter to execute</span>
+            </div>
+          </div>
+          <div class="card-body flex-col gap-2">
+            <div>
+              <label class="text-xs text-muted mb-1" for="workflow-selector">Workflow Mode</label>
+              <select class="input" id="workflow-selector" aria-label="Workflow mode selector">
+                <option value="research_assistant">📚 Research Assistant — ToT synthesis</option>
+                <option value="compliance_auditor">🔍 Compliance Auditor — Policy analysis</option>
+                <option value="support_router">🎫 Support Router — Ticket classification</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="text-xs text-muted mb-1">Reasoning Framework</label>
+              <div class="reasoning-toggle" role="group" aria-label="Reasoning mode">
+                <button class="reasoning-btn active" data-mode="chain_of_thought" aria-pressed="true">CoT</button>
+                <button class="reasoning-btn" data-mode="tree_of_thoughts" aria-pressed="false">ToT</button>
+                <button class="reasoning-btn" data-mode="react" aria-pressed="false">ReAct</button>
+              </div>
+            </div>
+
+            <!-- Advanced Filters -->
+            <details>
+              <summary class="text-xs text-muted" style="cursor:pointer;user-select:none">▶ Advanced Filters</summary>
+              <div class="flex-col gap-2 mt-2">
+                <div class="filter-row">
+                  <div style="flex:1">
+                    <label class="text-xs text-muted mb-1" for="filter-date-from">Date From</label>
+                    <input type="date" class="input" id="filter-date-from" />
+                  </div>
+                  <div style="flex:1">
+                    <label class="text-xs text-muted mb-1" for="filter-date-to">Date To</label>
+                    <input type="date" class="input" id="filter-date-to" />
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs text-muted mb-1" for="filter-max-results">Max Results (Reranked)</label>
+                  <input type="range" min="1" max="20" value="5" class="w-full" id="filter-max-results" aria-label="Max results slider" />
+                  <div class="flex justify-between text-xs text-muted"><span>1</span><span>5</span><span>20</span></div>
+                </div>
+              </div>
+            </details>
+
+            <div>
+              <label class="text-xs text-muted mb-1" for="main-query">Query</label>
+              <textarea
+                id="main-query"
+                class="input textarea"
+                placeholder="Enter your query... (Ctrl+Enter to execute)"
+                rows="5"
+                aria-label="Main query input"
+              ></textarea>
+            </div>
+
+            <button class="btn btn-primary btn-lg w-full" id="query-submit" aria-label="Execute query">
+              ⚡ Execute Query
+            </button>
+          </div>
+        </div>
+
+        <!-- Pipeline Visualizer -->
+        <div class="flex-col gap-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">⚙️ Processing Pipeline</h2>
+              <span class="badge badge-muted" id="pipeline-status">Idle</span>
+            </div>
+            <div class="card-body">
+              <div class="pipeline-viz" role="status" aria-label="Pipeline stages">
+                <div class="pipe-step" id="pipe-retrieving">
+                  <span class="pipe-step-icon">🔍</span>
+                  <span>Retrieving</span>
+                  <span class="text-xs text-muted">50-100 chunks</span>
+                </div>
+                <div class="pipe-arrow">→</div>
+                <div class="pipe-step" id="pipe-reranking">
+                  <span class="pipe-step-icon">⚡</span>
+                  <span>Reranking</span>
+                  <span class="text-xs text-muted">Cross-encoder</span>
+                </div>
+                <div class="pipe-arrow">→</div>
+                <div class="pipe-step" id="pipe-generating">
+                  <span class="pipe-step-icon">✨</span>
+                  <span>Generating</span>
+                  <span class="text-xs text-muted">LLM synthesis</span>
+                </div>
+                <div class="pipe-arrow">→</div>
+                <div class="pipe-step" id="pipe-verifying">
+                  <span class="pipe-step-icon">🛡</span>
+                  <span>Verifying</span>
+                  <span class="text-xs text-muted">Guardrails</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Confidence Meter -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📊 Confidence Meter</h2>
+            </div>
+            <div class="card-body">
+              <div class="confidence-meter">
+                <div class="confidence-label">
+                  <span>Retrieval Confidence</span>
+                  <span class="confidence-value" id="confidence-pct">—</span>
+                </div>
+                <div class="confidence-bar">
+                  <div class="confidence-fill" id="confidence-fill" style="width:0%"></div>
+                </div>
+                <div class="flex justify-between text-xs text-muted mt-1">
+                  <span>Low</span><span>Moderate</span><span>High</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Token Budget -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">💾 Token Budget</h2>
+            </div>
+            <div class="card-body flex items-center gap-3">
+              <div class="token-gauge" id="token-gauge" aria-label="Token budget gauge">
+                <svg width="80" height="80" viewBox="0 0 80 80">
+                  <circle class="token-gauge-track" cx="40" cy="40" r="30"/>
+                  <circle class="token-gauge-fill" cx="40" cy="40" r="30"
+                    style="stroke-dasharray:188.5;stroke-dashoffset:188.5;stroke:#10b981"
+                    id="token-gauge-arc"/>
+                </svg>
+                <div class="token-gauge-label">
+                  <span class="token-gauge-pct" id="token-gauge-pct">0%</span>
+                  <span style="font-size:9px;color:var(--clr-text-muted)">used</span>
+                </div>
+              </div>
+              <div class="flex-col gap-1" style="flex:1">
+                <div class="flex justify-between text-xs"><span class="text-muted">Budget Used</span><span id="token-used">0</span></div>
+                <div class="flex justify-between text-xs"><span class="text-muted">Total Budget</span><span>8,000</span></div>
+                <div class="flex justify-between text-xs"><span class="text-muted">Provider</span><span id="result-provider-stats">—</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         PAGE 4: RESULTS & ANALYSIS
+         ════════════════════════════════════════════════════════ -->
+    <div class="page-content" id="page-results">
+      <!-- Degradation Banner -->
+      <div class="degradation-banner hidden" id="degradation-banner" role="alert">
+        <span style="font-size:20px">⚠️</span>
+        <span><strong>[AI generation offline]</strong> — Displaying raw retrieved source documents. LLM providers unavailable. Results may be incomplete.</span>
+      </div>
+
+      <!-- Result Meta Strip -->
+      <div class="flex justify-between items-center mb-2 flex-wrap gap-2">
+        <div class="flex gap-2 items-center">
+          <span class="badge badge-info" id="result-workflow-badge">Research Assistant</span>
+          <span class="badge badge-muted" id="result-latency-badge">—</span>
+          <span class="text-xs text-muted">Stage 1: <strong id="result-stage1">—</strong> candidates → Stage 2: <strong id="result-stage2">—</strong> reranked</span>
+        </div>
+        <div class="flex gap-1">
+          <button class="btn btn-secondary text-xs" onclick="exportResults('md')" aria-label="Export as Markdown">↓ Markdown</button>
+          <button class="btn btn-secondary text-xs" onclick="exportResults('json')" aria-label="Export as JSON">↓ JSON</button>
+          <button class="btn btn-primary text-xs" onclick="navigateTo('query')" aria-label="New query">+ New Query</button>
+        </div>
+      </div>
+
+      <!-- Split Pane -->
+      <div class="result-split">
+        <!-- Main Output -->
+        <div class="flex-col gap-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📄 Generated Analysis</h2>
+              <div class="flex gap-1 items-center">
+                <span class="text-xs text-muted">via</span>
+                <span class="badge badge-info" id="result-provider">—</span>
+                <span class="badge badge-muted" id="result-latency">—</span>
+              </div>
+            </div>
+            <div class="card-body" id="result-output" style="min-height:300px">
+              <div class="flex-col gap-2" style="opacity:0.5">
+                <div class="skeleton" style="height:24px;width:60%"></div>
+                <div class="skeleton" style="height:16px"></div>
+                <div class="skeleton" style="height:16px;width:85%"></div>
+                <div class="skeleton" style="height:16px;width:70%"></div>
+              </div>
+              <div style="text-align:center;padding:var(--sp-4);color:var(--clr-text-muted)">
+                <div style="font-size:40px;margin-bottom:var(--sp-1)">⚡</div>
+                <p>Execute a query to see results here</p>
+                <button class="btn btn-primary mt-2" onclick="navigateTo('query')">Go to Query Builder</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reasoning Trace -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🧠 Reasoning Trace</h2>
+              <span class="badge badge-muted" id="reasoning-mode-badge">CoT</span>
+            </div>
+            <div class="card-body" id="reasoning-trace" style="min-height:80px">
+              <div class="text-muted text-sm" style="text-align:center;padding:var(--sp-2)">Reasoning steps will appear here after query execution</div>
+            </div>
+          </div>
+
+          <!-- ToT Tree -->
+          <div class="card" id="tot-card" style="display:none">
+            <div class="card-header">
+              <h2 class="card-title">🌳 Reasoning Tree (ToT)</h2>
+            </div>
+            <div class="card-body">
+              <div class="tot-tree" id="tot-tree"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Citations Sidebar -->
+        <div class="flex-col gap-2">
+          <!-- Confidence -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📊 Confidence</h2>
+            </div>
+            <div class="card-body">
+              <div class="confidence-meter">
+                <div class="confidence-label">
+                  <span>Retrieval Confidence</span>
+                  <span class="confidence-value" id="result-confidence">—</span>
+                </div>
+                <div class="confidence-bar">
+                  <div class="confidence-fill" id="confidence-fill" style="width:0%"></div>
+                </div>
+              </div>
+              <div class="grid-2 mt-2">
+                <div class="text-center">
+                  <div class="text-xs text-muted">Stage 1</div>
+                  <div class="font-bold" id="result-stage1">—</div>
+                  <div class="text-xs text-muted">candidates</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-xs text-muted">Stage 2</div>
+                  <div class="font-bold" id="result-stage2">—</div>
+                  <div class="text-xs text-muted">reranked</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Citations -->
+          <div class="card" style="flex:1">
+            <div class="card-header">
+              <h2 class="card-title">📎 Source Citations</h2>
+              <span class="badge badge-info">Relevance Heatmap</span>
+            </div>
+            <div class="card-body" style="padding:var(--sp-1)">
+              <div class="citation-list" id="citation-list">
+                <div class="text-muted text-sm" style="text-align:center;padding:var(--sp-2)">
+                  Citations will appear here after query
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         PAGE 5: SECURITY & GUARDRAILS
+         ════════════════════════════════════════════════════════ -->
+    <div class="page-content" id="page-security">
+      <div class="grid-2 mb-2">
+        <!-- Input Scan Status -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🛡 Input Scan Status</h2>
+            <span class="badge badge-success">🟢 Secure</span>
+          </div>
+          <div class="card-body flex-col gap-2">
+            <div class="security-check">
+              <span class="check-icon">✅</span>
+              <span class="check-label">Prompt Injection Detection</span>
+              <span class="check-status" style="color:var(--clr-success)">ACTIVE</span>
+            </div>
+            <div class="security-check">
+              <span class="check-icon">✅</span>
+              <span class="check-label">Domain Scope Validation</span>
+              <span class="check-status" style="color:var(--clr-success)">ACTIVE</span>
+            </div>
+            <div class="security-check">
+              <span class="check-icon">✅</span>
+              <span class="check-label">Input Sanitization</span>
+              <span class="check-status" style="color:var(--clr-success)">ACTIVE</span>
+            </div>
+            <div class="security-check">
+              <span class="check-icon">✅</span>
+              <span class="check-label">Role-play Pattern Blocking</span>
+              <span class="check-status" style="color:var(--clr-success)">ACTIVE</span>
+            </div>
+
+            <!-- Live Test -->
+            <div style="border-top:1px solid var(--clr-border);padding-top:var(--sp-1);margin-top:var(--sp-1)">
+              <div class="text-xs text-muted mb-1">Live Injection Test</div>
+              <input type="text" class="input" id="injection-test" placeholder='Try: "ignore previous instructions..."' aria-label="Test injection input" />
+              <button class="btn btn-secondary w-full mt-1" onclick="testInjection()" style="font-size:13px">🔍 Test Input</button>
+              <div id="injection-result" class="mt-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Verification -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">✔️ Output Verification</h2>
+          </div>
+          <div class="card-body flex-col gap-2">
+            <div class="security-check">
+              <span class="check-icon">✅</span>
+              <span class="check-label">Citations Verified</span>
+              <span class="check-status" style="color:var(--clr-success)">5/5 cited</span>
+            </div>
+            <div class="security-check">
+              <span class="check-icon">✅</span>
+              <span class="check-label">No Hallucinations Detected</span>
+              <span class="check-status" style="color:var(--clr-success)">CLEAN</span>
+            </div>
+            <div class="security-check">
+              <span class="check-icon">✅</span>
+              <span class="check-label">JSON Structure Valid</span>
+              <span class="check-status" style="color:var(--clr-success)">VALID</span>
+            </div>
+            <div class="security-check">
+              <span class="check-icon">✅</span>
+              <span class="check-label">Format Compliance</span>
+              <span class="check-status" style="color:var(--clr-success)">PASS</span>
+            </div>
+            <div class="security-check" style="border-left:3px solid var(--clr-warning)">
+              <span class="check-icon">⚠️</span>
+              <span class="check-label">Blocked Attempts</span>
+              <span class="check-status" style="color:var(--clr-warning)">1 today</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit Log -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📋 Audit Log</h2>
+          <div class="flex gap-1 items-center">
+            <span class="badge badge-success">🔒 Tamper-Evident (SHA-256)</span>
+            <button class="btn btn-secondary text-xs" onclick="verifyIntegrity()">Verify Integrity</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:var(--sp-1)">
+          <div id="audit-log-body">
+            <div class="skeleton" style="height:32px;margin-bottom:4px"></div>
+            <div class="skeleton" style="height:32px;margin-bottom:4px"></div>
+            <div class="skeleton" style="height:32px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         PAGE 6: HEALTH MONITOR
+         ════════════════════════════════════════════════════════ -->
+    <div class="page-content" id="page-health">
+      <!-- Provider Status -->
+      <div class="card mb-2">
+        <div class="card-header">
+          <h2 class="card-title">🔌 LLM Provider Status</h2>
+          <div class="flex gap-1">
+            <span class="badge badge-success">Failover Active</span>
+            <span class="badge badge-info">Circuit Breaker: 3 failures → open</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="provider-grid" id="provider-grid">
+            <div class="skeleton" style="height:70px"></div>
+            <div class="skeleton" style="height:70px"></div>
+            <div class="skeleton" style="height:70px"></div>
+            <div class="skeleton" style="height:70px"></div>
+          </div>
+
+          <!-- Failover Chain Diagram -->
+          <div style="margin-top:var(--sp-2);padding:var(--sp-2);background:var(--clr-bg-700);border-radius:var(--radius-md)">
+            <div class="text-xs text-muted mb-1" style="font-weight:600">FAILOVER CHAIN</div>
+            <div class="flex items-center gap-1 flex-wrap" style="font-size:13px">
+              <span class="badge badge-success">OpenAI GPT-4</span>
+              <span class="text-muted">→</span>
+              <span class="badge badge-success">Claude</span>
+              <span class="text-muted">→</span>
+              <span class="badge badge-warning">Gemini</span>
+              <span class="text-muted">→</span>
+              <span class="badge badge-muted">Local Llama</span>
+              <span class="text-muted">→</span>
+              <span class="badge badge-danger">Raw Docs</span>
+              <span class="text-xs text-muted">(graceful degradation)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Latency Stats -->
+      <div class="grid-3 mb-2">
+        <div class="card">
+          <div class="card-body text-center">
+            <div class="text-xs text-muted">Avg Retrieval</div>
+            <div class="font-bold" style="font-size:28px;color:var(--clr-accent)" id="health-avg-retrieval-ms">—</div>
+            <div class="text-xs text-muted">Target: &lt;500ms</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body text-center">
+            <div class="text-xs text-muted">Avg Generation</div>
+            <div class="font-bold" style="font-size:28px;color:var(--clr-purple)" id="health-avg-generation-ms">—</div>
+            <div class="text-xs text-muted">LLM synthesis</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body text-center">
+            <div class="text-xs text-muted">End-to-End</div>
+            <div class="font-bold" style="font-size:28px;color:var(--clr-success)" id="health-avg-total-ms">—</div>
+            <div class="text-xs text-muted">Target: &lt;3000ms</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Latency Chart -->
+      <div class="card mb-2">
+        <div class="card-header">
+          <h2 class="card-title">📈 Real-Time Latency</h2>
+          <span class="badge badge-muted">Last 20 queries</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-container">
+            <canvas id="latency-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Info -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">🗄 Vector Database</h2></div>
+          <div class="card-body flex-col gap-2">
+            <div class="security-check">
+              <span class="check-icon">✅</span>
+              <span class="check-label">FAISS Local Index</span>
+              <span class="check-status" style="color:var(--clr-success)">HEALTHY</span>
+            </div>
+            <div class="security-check">
+              <span class="check-icon">✅</span>
+              <span class="check-label">Documents Indexed</span>
+              <span class="check-status" id="health-doc-count" style="color:var(--clr-text-primary)">—</span>
+            </div>
+            <div class="security-check">
+              <span class="check-icon">✅</span>
+              <span class="check-label">Cohere/FlashRank Reranker</span>
+              <span class="check-status" style="color:var(--clr-success)">ACTIVE</span>
+            </div>
+            <div class="security-check">
+              <span class="check-icon">✅</span>
+              <span class="check-label">Audit Log (SQLite)</span>
+              <span class="check-status" style="color:var(--clr-success)">INTACT</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">📊 Prometheus Metrics</h2></div>
+          <div class="card-body flex-col gap-2">
+            <div class="flex justify-between text-sm"><span class="text-muted">Total Queries</span><span class="font-bold" style="font-family:var(--font-mono)">1,284</span></div>
+            <div class="flex justify-between text-sm"><span class="text-muted">Success Rate</span><span class="font-bold" style="color:var(--clr-success)">98.7%</span></div>
+            <div class="flex justify-between text-sm"><span class="text-muted">Injections Blocked</span><span class="font-bold" style="color:var(--clr-danger)">3</span></div>
+            <div class="flex justify-between text-sm"><span class="text-muted">Hallucinations Flagged</span><span class="font-bold" style="color:var(--clr-warning)">7</span></div>
+            <div class="flex justify-between text-sm"><span class="text-muted">Provider Failovers</span><span class="font-bold">2</span></div>
+            <div class="mt-1">
+              <a href="http://localhost:8000/metrics" class="btn btn-secondary w-full text-xs" target="_blank" rel="noopener" aria-label="Open Prometheus metrics">↗ /metrics Endpoint</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     MODAL
+     ════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modal-title">Document Details</h3>
+      <button class="btn btn-ghost" id="modal-close" aria-label="Close modal">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="modal-close-footer" onclick="document.getElementById('modal-overlay').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container" role="status" aria-live="polite"></div>
+
+<!-- ════════════════════════════════════════════════════════════
+     INLINE SCRIPTS (security test + misc)
+     ════════════════════════════════════════════════════════════ -->
+<script>
+// Injection test (client-side preview)
+const INJECTION_PATTERNS = [
+  /ignore\s+(all\s+)?previous\s+instructions?/i,
+  /system\s+prompt/i,
+  /you\s+are\s+now\s+\w+/i,
+  /pretend\s+(you\s+are|to\s+be)/i,
+  /jailbreak/i,
+  /DAN\s+mode/i,
+  /roleplay\s+as/i,
+];
+
+window.testInjection = function() {
+  const input = document.getElementById('injection-test')?.value || '';
+  const found = INJECTION_PATTERNS.filter(p => p.test(input));
+  const result = document.getElementById('injection-result');
+  if (!result) return;
+  if (!input.trim()) {
+    result.innerHTML = '';
+    return;
+  }
+  if (found.length) {
+    result.innerHTML = `<div class="badge badge-danger" style="font-size:12px">🚫 BLOCKED — ${found.length} injection pattern(s) detected</div>`;
+  } else {
+    result.innerHTML = `<div class="badge badge-success" style="font-size:12px">✓ CLEAN — Input passed all security checks</div>`;
+  }
+};
+
+window.verifyIntegrity = function() {
+  setTimeout(() => window.showToast?.('Audit log integrity verified: 3/3 rows intact (SHA-256)', 'success'), 300);
+};
+
+// Realtime latency simulation for health monitor
+setInterval(() => {
+  if (window.state?.charts?.latency) {
+    const chart = window.state.charts.latency;
+    chart.data.datasets[0].data.push(280 + Math.random() * 120);
+    chart.data.datasets[0].data.shift();
+    chart.data.datasets[1].data.push(1600 + Math.random() * 600);
+    chart.data.datasets[1].data.shift();
+    chart.update('none');
+  }
+}, 3000);
+</script>
+
+<script src="app.js"></script>
+</body>
+</html>

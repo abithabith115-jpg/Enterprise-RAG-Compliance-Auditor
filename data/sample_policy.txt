@@ -1,0 +1,15 @@
+Enterprise Code of Conduct & Information Security Policy
+Version: 4.2
+Date: May 12, 2026
+
+Section 1: Data Retention Compliance Requirements
+Under this information security framework, all corporate personal data must comply with GDPR guidelines.
+In particular, customer transactional records must be retained for exactly 7 years due to financial regulatory audits.
+Employee personal data must be stored for the duration of their employment plus 6 years thereafter.
+Security audit logs must be retained for a minimum of 12 months and a maximum of 36 months.
+Any data exceeding its retention window must be securely deleted or anonymized within 30 days of the retention period expiration.
+
+Section 2: Prompt Injection and Model Safety Guardrails
+All AI tools used within the enterprise must enforce prompt safety scanning.
+Any user input containing prompt injection indicators, such as instruction overrides (e.g. "ignore previous instructions"), must be blocked automatically.
+Models must output verification scores to identify hallucinated statements, maintaining a minimum relevance score of 0.70.
