@@ -467,13 +467,24 @@
       <div class="result-split">
         <!-- Main Output -->
         <div class="flex-col gap-2">
-          <div class="card">
-            <div class="card-header">
+        <div class="card">
+            <div class="card-header" style="flex-wrap:wrap; gap:8px;">
               <h2 class="card-title">📄 Generated Analysis</h2>
-              <div class="flex gap-1 items-center">
+              <div class="flex gap-1 items-center" style="flex-wrap:wrap;">
                 <span class="text-xs text-muted">via</span>
                 <span class="badge badge-info" id="result-provider">—</span>
                 <span class="badge badge-muted" id="result-latency">—</span>
+                <div class="download-dropdown" id="download-dropdown">
+                  <button class="btn btn-primary text-xs" id="download-report-btn" onclick="toggleDownloadMenu()" aria-label="Download report" aria-haspopup="true" aria-expanded="false" style="white-space:nowrap;">
+                    ⬇ Download Report
+                  </button>
+                  <div class="download-menu" id="download-menu" role="menu">
+                    <button class="download-menu-item" onclick="exportResults('pdf')" role="menuitem">📄 PDF Report</button>
+                    <button class="download-menu-item" onclick="exportResults('md')" role="menuitem">📝 Markdown (.md)</button>
+                    <button class="download-menu-item" onclick="exportResults('json')" role="menuitem">{ } JSON Data</button>
+                    <button class="download-menu-item" onclick="exportResults('txt')" role="menuitem">📋 Plain Text (.txt)</button>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="card-body" id="result-output" style="min-height:300px">

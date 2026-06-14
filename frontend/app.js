@@ -1094,6 +1094,241 @@ async function executeQuery() {
 }
 
 // ══════════════════════════════════════════════════════════════
+//  DOWNLOAD REPORT
+// ══════════════════════════════════════════════════════════════
+
+window.toggleDownloadMenu = function() {
+  const menu = document.getElementById('download-menu');
+  const btn  = document.getElementById('download-report-btn');
+  if (!menu) return;
+  const isOpen = menu.classList.toggle('open');
+  if (btn) btn.setAttribute('aria-expanded', isOpen);
+};
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(e) {
+  const dropdown = document.getElementById('download-dropdown');
+  if (dropdown && !dropdown.contains(e.target)) {
+    const menu = document.getElementById('download-menu');
+    const btn  = document.getElementById('download-report-btn');
+    if (menu) menu.classList.remove('open');
+    if (btn)  btn.setAttribute('aria-expanded', 'false');
+  }
+});
+
+window.exportResults = function(format) {
+  // Close the dropdown
+  const menu = document.getElementById('download-menu');
+  if (menu) menu.classList.remove('open');
+
+  const result = state.queryResult;
+  if (!result) {
+    showToast('No results to download yet — run a query first', 'warning');
+    return;
+  }
+
+  const ts        = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const workflow  = result.workflow_mode || 'query';
+  const provider  = result.provider_used || 'unknown';
+  const queryText = (result.query || '').substring(0, 60).replace(/[^a-z0-9 ]/gi, '').trim().replace(/ +/g, '_');
+  const baseName  = `RAG_Report_${ts}`;
+
+  if (format === 'md') {
+    // ── Markdown ──────────────────────────────────────────────
+    const citations = (result.citations || []).map(c =>
+      `[${c.index}] **${c.filename}** — p.${c.page_num} (score: ${Number(c.rerank_score).toFixed(2)})\n> ${c.excerpt}`
+    ).join('\n\n');
+
+    const reasoning = (result.reasoning_trace || []).map((s, i) => `${i + 1}. ${s}`).join('\n');
+
+    const md = [
+      `# RAG Analysis Report`,
+      ``,
+      `**Generated:** ${new Date().toLocaleString()}  `,
+      `**Workflow:** ${workflow}  `,
+      `**Reasoning:** ${result.reasoning_mode || '—'}  `,
+      `**Provider:** ${provider}  `,
+      `**Latency:** ${result.latency_ms}ms  `,
+      `**Confidence:** ${((result.confidence_score || 0) * 100).toFixed(0)}%`,
+      ``,
+      `---`,
+      ``,
+      `## Query`,
+      ``,
+      result.query || '',
+      ``,
+      `---`,
+      ``,
+      `## Generated Analysis`,
+      ``,
+      result.output || '',
+      ``,
+      `---`,
+      ``,
+      `## Reasoning Trace`,
+      ``,
+      reasoning,
+      ``,
+      `---`,
+      ``,
+      `## Source Citations`,
+      ``,
+      citations,
+    ].join('\n');
+
+    downloadFile(`${baseName}.md`, md, 'text/markdown');
+    showToast('Markdown report downloaded', 'success');
+
+  } else if (format === 'json') {
+    // ── JSON ──────────────────────────────────────────────────
+    const payload = {
+      meta: {
+        generated_at: new Date().toISOString(),
+        workflow_mode: workflow,
+        reasoning_mode: result.reasoning_mode,
+        provider_used: provider,
+        latency_ms: result.latency_ms,
+        confidence_score: result.confidence_score,
+        token_budget_used: result.token_budget_used,
+        token_budget_total: result.token_budget_total,
+        retrieval: result.retrieval_result,
+      },
+      query: result.query,
+      output: result.output,
+      reasoning_trace: result.reasoning_trace || [],
+      citations: result.citations || [],
+    };
+
+    downloadFile(`${baseName}.json`, JSON.stringify(payload, null, 2), 'application/json');
+    showToast('JSON report downloaded', 'success');
+
+  } else if (format === 'txt') {
+    // ── Plain Text ────────────────────────────────────────────
+    const strip = (html) => html ? html.replace(/<[^>]*>/g, '') : '';
+    const reasoning = (result.reasoning_trace || []).map((s, i) => `  ${i + 1}. ${s}`).join('\n');
+    const citations = (result.citations || []).map(c =>
+      `  [${c.index}] ${c.filename} — p.${c.page_num} (score: ${Number(c.rerank_score).toFixed(2)})\n       ${c.excerpt}`
+    ).join('\n\n');
+
+    const txt = [
+      `RAG ANALYSIS REPORT`,
+      `${'='.repeat(60)}`,
+      `Generated : ${new Date().toLocaleString()}`,
+      `Workflow  : ${workflow}`,
+      `Reasoning : ${result.reasoning_mode || '—'}`,
+      `Provider  : ${provider}`,
+      `Latency   : ${result.latency_ms}ms`,
+      `Confidence: ${((result.confidence_score || 0) * 100).toFixed(0)}%`,
+      ``,
+      `QUERY`,
+      `${'─'.repeat(60)}`,
+      result.query || '',
+      ``,
+      `GENERATED ANALYSIS`,
+      `${'─'.repeat(60)}`,
+      result.output || '',
+      ``,
+      `REASONING TRACE`,
+      `${'─'.repeat(60)}`,
+      reasoning,
+      ``,
+      `SOURCE CITATIONS`,
+      `${'─'.repeat(60)}`,
+      citations,
+    ].join('\n');
+
+    downloadFile(`${baseName}.txt`, txt, 'text/plain');
+    showToast('Plain text report downloaded', 'success');
+
+  } else if (format === 'pdf') {
+    // ── PDF (via print dialog) ────────────────────────────────
+    const printContent = `
+      <html>
+      <head>
+        <title>RAG Analysis Report — ${ts}</title>
+        <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 800px; margin: 40px auto; color: #1e293b; line-height: 1.7; font-size: 14px; }
+          h1 { font-size: 24px; color: #0f172a; border-bottom: 3px solid #3b82f6; padding-bottom: 10px; margin-bottom: 20px; }
+          h2 { font-size: 17px; color: #1e293b; margin-top: 28px; border-left: 4px solid #3b82f6; padding-left: 10px; }
+          .meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; padding: 16px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; }
+          .meta-item { display: flex; flex-direction: column; }
+          .meta-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: #64748b; letter-spacing: 0.06em; }
+          .meta-value { font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+          .query-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; margin: 12px 0; font-style: italic; color: #1e40af; }
+          .analysis { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 12px 0; }
+          .citation { border-left: 3px solid #3b82f6; padding: 10px 14px; margin: 10px 0; background: #f8fafc; border-radius: 0 6px 6px 0; }
+          .citation-header { font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+          .citation-excerpt { font-size: 13px; color: #475569; }
+          .score { display: inline-block; background: #dbeafe; color: #1d4ed8; border-radius: 4px; padding: 2px 8px; font-size: 12px; font-weight: 600; margin-left: 8px; }
+          .reasoning-step { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; align-items: flex-start; }
+          .step-num { background: #3b82f6; color: white; border-radius: 4px; padding: 2px 7px; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+          strong { color: #0f172a; }
+          table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+          th, td { padding: 8px 12px; border: 1px solid #e2e8f0; font-size: 13px; text-align: left; }
+          th { background: #f1f5f9; font-weight: 600; }
+          @media print { body { margin: 20px; } }
+        </style>
+      </head>
+      <body>
+        <h1>📄 RAG Analysis Report</h1>
+        <div class="meta-grid">
+          <div class="meta-item"><span class="meta-label">Generated</span><span class="meta-value">${new Date().toLocaleString()}</span></div>
+          <div class="meta-item"><span class="meta-label">Workflow</span><span class="meta-value">${workflow}</span></div>
+          <div class="meta-item"><span class="meta-label">Provider</span><span class="meta-value">${provider}</span></div>
+          <div class="meta-item"><span class="meta-label">Latency</span><span class="meta-value">${result.latency_ms}ms</span></div>
+          <div class="meta-item"><span class="meta-label">Confidence</span><span class="meta-value">${((result.confidence_score || 0) * 100).toFixed(0)}%</span></div>
+          <div class="meta-item"><span class="meta-label">Tokens Used</span><span class="meta-value">${result.token_budget_used || 0} / ${result.token_budget_total || 8000}</span></div>
+        </div>
+
+        <h2>Query</h2>
+        <div class="query-box">${result.query || ''}</div>
+
+        <h2>Generated Analysis</h2>
+        <div class="analysis">${document.getElementById('result-output')?.innerHTML || result.output || ''}</div>
+
+        <h2>Reasoning Trace</h2>
+        ${(result.reasoning_trace || []).map((s, i) => `
+          <div class="reasoning-step">
+            <span class="step-num">${i + 1}</span>
+            <span>${s}</span>
+          </div>`).join('')}
+
+        <h2>Source Citations</h2>
+        ${(result.citations || []).map(c => `
+          <div class="citation">
+            <div class="citation-header">
+              [${c.index}] ${c.filename} — Page ${c.page_num}
+              <span class="score">${Number(c.rerank_score).toFixed(2)}</span>
+            </div>
+            <div class="citation-excerpt">${c.excerpt}</div>
+          </div>`).join('')}
+      </body>
+      </html>`;
+
+    const win = window.open('', '_blank', 'width=900,height=700');
+    if (!win) { showToast('Pop-up blocked — allow pop-ups for this site', 'warning'); return; }
+    win.document.write(printContent);
+    win.document.close();
+    win.focus();
+    setTimeout(() => { win.print(); }, 600);
+    showToast('PDF print dialog opened', 'success');
+  }
+};
+
+function downloadFile(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+
+// ══════════════════════════════════════════════════════════════
 //  SPA ROUTER
 // ══════════════════════════════════════════════════════════════
 

@@ -38,20 +38,28 @@ FastAPI Backend (Python 3.10+)
 
 ---
 
-## 🚀 Quick Start
+## 🚀 How to Run (Quick Reference)
 
-### 1. Install Dependencies
-```bash
+### Step 1 — Install Dependencies
+```powershell
 pip install -r requirements.txt
 ```
 
-### 2. Configure API Keys
-```bash
-cp .env.example .env
-# Edit .env and add your API keys
-```
+### Step 2 — Configure API Keys
 
-**Minimum required (one LLM provider):**
+Add **at least one** LLM key to your `.env` file:
+
+| Provider | Variable | Free? | Where to get |
+|---|---|---|---|
+| **Google Gemini** ⭐ | `GOOGLE_API_KEY` | ✅ Free | [ai.google.dev](https://ai.google.dev) |
+| OpenAI | `OPENAI_API_KEY` | ❌ Paid | [platform.openai.com](https://platform.openai.com) |
+| Anthropic | `ANTHROPIC_API_KEY` | ❌ Paid | [console.anthropic.com](https://console.anthropic.com) |
+| Ollama (Local) | *(none needed)* | ✅ Free | Run `ollama run llama3.1:8b` |
+
+> **Recommended for getting started:** Google Gemini — free API key from [Google AI Studio](https://ai.google.dev).  
+> The system uses **automatic failover**: Gemini → OpenAI → Anthropic → Ollama.
+
+Minimum `.env` entry:
 ```env
 GOOGLE_API_KEY=your-google-ai-studio-key     # ← Recommended (free tier available)
 # OR
@@ -60,14 +68,40 @@ OPENAI_API_KEY=your-openai-key
 ANTHROPIC_API_KEY=your-anthropic-key
 ```
 
-### 3. Start the Backend
-```bash
-python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+### Step 3 — Start the Backend *(Terminal 1)*
+```powershell
+python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-### 4. Open the Frontend
-Open `frontend/index.html` in your browser.  
-The `API Connected: LIVE` badge should appear at the bottom-left.
+Expected output:
+```
+INFO:     Uvicorn running on http://0.0.0.0:8000
+INFO:     Application startup complete.
+```
+
+### Step 4 — Start the Frontend *(Terminal 2)*
+```powershell
+cd frontend
+python -m http.server 8080
+```
+
+### Step 5 — Open in Browser
+
+Navigate to **http://localhost:8080**
+
+✅ The `API Connected: LIVE` badge should appear at the bottom-left.
+
+### Live URLs
+
+| Service | URL | Description |
+|---|---|---|
+| Frontend Dashboard | http://localhost:8080 | Main UI |
+| Backend API | http://localhost:8000 | REST API root |
+| Swagger UI | http://localhost:8000/docs | Interactive API explorer |
+| Health Check | http://localhost:8000/api/health | Provider health status |
+| Metrics | http://localhost:8000/metrics | Prometheus metrics |
+
+> **Tip:** Visit http://localhost:8000/docs for the full interactive Swagger UI — test every endpoint directly from the browser without writing any code.
 
 ---
 

@@ -1004,6 +1004,53 @@ select.input {
 .overflow-hidden { overflow: hidden; }
 .relative { position: relative; }
 
+/* ── Download Report Dropdown ─────────────────────────────────── */
+.download-dropdown {
+  position: relative;
+}
+
+.download-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 190px;
+  background: var(--clr-surface-3);
+  border: 1px solid var(--clr-border-active);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg), 0 0 24px var(--clr-accent-glow);
+  z-index: 500;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  animation: dropdownIn 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.download-menu.open {
+  display: flex;
+}
+
+@keyframes dropdownIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)   scale(1);    }
+}
+
+.download-menu-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px;
+  font-size: 13px; font-weight: 500;
+  color: var(--clr-text-secondary);
+  background: none; border: none;
+  text-align: left; width: 100%;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  border-bottom: 1px solid var(--clr-border);
+}
+.download-menu-item:last-child { border-bottom: none; }
+.download-menu-item:hover {
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--clr-accent-light);
+}
+
 /* ── Responsive ───────────────────────────────────────────────── */
 @media (max-width: 1200px) {
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
